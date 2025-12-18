@@ -28,9 +28,11 @@ export default function Dashboard() {
     try {
       setLoading(true);
       
-      // Obtener servicios
+      // Obtener servicios (solo activos para el conteo)
       const serviciosRes = await api.get('/servicios', {}, false);
-      const totalServicios = serviciosRes.success ? serviciosRes.data.length : 0;
+      const totalServicios = serviciosRes.success 
+        ? serviciosRes.data.filter(s => s.activo).length 
+        : 0;
       
       // Obtener solicitudes
       const solicitudesRes = await api.get('/solicitudes', {}, false);

@@ -105,9 +105,11 @@ export default function Servicios() {
                 {servicios.map((servicio) => (
                   <ServiceCard
                     key={servicio._id}
+                    id={servicio._id}
                     title={servicio.nombre}
                     price={`$${servicio.precio}`}
                     description={servicio.descripcion}
+                    imageUrl={servicio.imagenUrl}
                   />
                 ))}
               </div>

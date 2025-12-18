@@ -1,10 +1,39 @@
 import Solicitud from '../models/solicitud.model.js';
+import { enviarEmailSolicitud, enviarEmailCambioEstado } from '../config/email.js';
+import logger from '../config/logger.js';
 
 export const solicitudService = {
-  // Obtener todas las solicitudes
-  getAll: async (filtros = {}) => {
+  // Obtener todas las solicitudes con paginación
+  getAll: async (filtros = {}, options = {}) => {
     try {
-      return await Solicitud.find(filtros).populate('servicio');
+      // Opciones de paginación
+      const page = parseInt(options.page) || 1;
+      const limit = parseInt(options.limit) || 10;
+      const skip = (page - 1) * limit;
+      
+      // Si no hay paginación, retornar todas
+      if (!options.page) {
+        return await Solicitud.find(filtros).populate('servicio');
+      }
+      
+      // Con paginación
+      const solicitudes = await Solicitud.find(filtros)
+        .populate('servicio')
+        .limit(limit)
+        .skip(skip)
+        .sort({ createdAt: -1 });
+      
+      const total = await Solicitud.countDocuments(filtros);
+      
+      return {
+        solicitudes,
+        pagination: {
+          total,
+          page,
+          pages: Math.ceil(total / limit),
+          limit
+        }
+      };
     } catch (error) {
       throw new Error(`Error al obtener solicitudes: ${error.message}`);
     }
@@ -27,7 +56,17 @@ export const solicitudService = {
   create: async (solicitudData) => {
     try {
       const nuevaSolicitud = new Solicitud(solicitudData);
-      return await nuevaSolicitud.save();
+      const solicitudGuardada = await nuevaSolicitud.save();
+      
+      // Poblar servicio para el email
+      await solicitudGuardada.populate('servicio');
+      
+      // Enviar email de confirmación (no bloqueante)
+      enviarEmailSolicitud(solicitudGuardada).catch(error => {
+        logger.error(`Error enviando email de confirmación: ${error.message}`);
+      });
+      
+      return solicitudGuardada;
     } catch (error) {
       throw new Error(`Error al crear solicitud: ${error.message}`);
     }
@@ -64,6 +103,11 @@ export const solicitudService = {
       if (!solicitudActualizada) {
         throw new Error('Solicitud no encontrada');
       }
+      
+      // Enviar email de cambio de estado (no bloqueante)
+      enviarEmailCambioEstado(solicitudActualizada, nuevoEstado).catch(error => {
+        logger.error(`Error enviando email de cambio de estado: ${error.message}`);
+      });
       
       return solicitudActualizada;
     } catch (error) {

@@ -29,9 +29,9 @@ export default function ServicioDetalle() {
           setServicio(response.data);
           
           // Precargar la imagen
-          if (response.data.imagen) {
+          if (response.data.imagenUrl) {
             const img = new Image();
-            img.src = response.data.imagen;
+            img.src = response.data.imagenUrl;
             img.onload = () => setImgLoaded(true);
           } else {
             setImgLoaded(true);
@@ -82,7 +82,7 @@ export default function ServicioDetalle() {
   }
 
   return (
-    <div className="pt-16 sm:pt-20 pb-12 sm:pb-16 min-h-screen bg-neutral-50 dark:bg-neutral-900 transition-colors duration-300">
+    <div className="min-h-screen bg-neutral-50 dark:bg-neutral-900 transition-colors duration-300">
       <SEO 
         title={`${servicio.nombre} - Servicio Técnico`}
         description={servicio.descripcion}
@@ -90,85 +90,178 @@ export default function ServicioDetalle() {
         keywords={[servicio.nombre, servicio.categoria, 'servicio técnico', 'reparación', 'Los Ángeles']}
       />
       
-      <div className="container mx-auto px-4 py-8">
-        <div className="max-w-4xl mx-auto">
+      {/* Hero Section con imagen de fondo */}
+      <div className="relative h-[50vh] min-h-[400px] overflow-hidden">
+        {/* Imagen de fondo */}
+        <div className="absolute inset-0">
+          <img 
+            src={servicio.imagenUrl || "https://placehold.co/1200x600/3B82F6/FFFFFF/png?text=Servicio"}
+            className={`w-full h-full object-cover transition-opacity duration-700 ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
+            alt={servicio.nombre}
+            onLoad={() => setImgLoaded(true)}
+          />
+          {/* Overlay oscuro */}
+          <div className="absolute inset-0 bg-gradient-to-b from-neutral-900/70 via-neutral-900/50 to-neutral-900/80"></div>
+        </div>
+        
+        {!imgLoaded && (
+          <div className="absolute inset-0 flex items-center justify-center bg-neutral-800">
+            <div className="animate-spin rounded-full h-12 w-12 border-4 border-primary border-t-transparent"></div>
+          </div>
+        )}
+        
+        {/* Contenido del hero */}
+        <div className="relative h-full container mx-auto px-4 flex flex-col justify-end pb-12">
           {/* Breadcrumbs */}
-          <div className="flex items-center mb-6 text-sm text-neutral-500 dark:text-neutral-400">
-            <Link to="/" className="hover:text-primary">Inicio</Link>
+          <div className="flex items-center mb-4 text-sm text-white/80">
+            <Link to="/" className="hover:text-white transition-colors">Inicio</Link>
             <span className="mx-2">/</span>
-            <Link to="/servicios" className="hover:text-primary">Servicios</Link>
+            <Link to="/servicios" className="hover:text-white transition-colors">Servicios</Link>
             <span className="mx-2">/</span>
-            <span className="text-neutral-800 dark:text-neutral-200">{servicio.nombre}</span>
+            <span className="text-white font-medium">{servicio.nombre}</span>
           </div>
           
-          {/* Contenido principal */}
-          <div className="bg-white dark:bg-neutral-800 rounded-xl shadow-md overflow-hidden">
-            <div className="md:flex">
-              <div className="md:shrink-0 md:w-1/3 relative" style={{ minHeight: '200px' }}>
-                <img 
-                  src={servicio.imagen || "https://placehold.co/600x400/3B82F6/FFFFFF/png?text=Servicio"}
-                  className={`h-48 w-full object-cover md:h-full transition-opacity duration-300 ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
-                  alt={servicio.nombre}
-                  onLoad={() => setImgLoaded(true)}
-                  width="600"
-                  height="400"
-                  loading="eager"
-                  style={{ 
-                    aspectRatio: '3/2',
-                    objectFit: 'cover'
-                  }}
-                />
-                {!imgLoaded && (
-                  <div className="absolute inset-0 flex items-center justify-center bg-neutral-100 dark:bg-neutral-700">
-                    <div className="animate-spin rounded-full h-8 w-8 border-2 border-primary"></div>
-                  </div>
-                )}
-              </div>
-              <div className="p-6 md:p-8 w-full md:w-2/3">
-                <div className="text-sm text-accent font-medium mb-2">
-                  {servicio.categoria === 'reparacion' && 'Reparación'}
-                  {servicio.categoria === 'mantenimiento' && 'Mantenimiento'}
-                  {servicio.categoria === 'formateo' && 'Formateo'}
-                  {servicio.categoria === 'limpieza' && 'Limpieza'}
-                  {servicio.categoria === 'instalacion' && 'Instalación'}
-                  {servicio.categoria === 'otro' && 'Otro servicio'}
+          {/* Categoría badge */}
+          <div className="mb-3">
+            <span className="inline-block bg-accent/90 text-white px-4 py-1 rounded-full text-sm font-semibold">
+              {servicio.categoria === 'reparacion' && 'Reparación'}
+              {servicio.categoria === 'mantenimiento' && 'Mantenimiento'}
+              {servicio.categoria === 'formateo' && 'Formateo'}
+              {servicio.categoria === 'limpieza' && 'Limpieza'}
+              {servicio.categoria === 'instalacion' && 'Instalación'}
+              {servicio.categoria === 'otro' && 'Otro servicio'}
+            </span>
+          </div>
+          
+          {/* Título */}
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-4 font-serif max-w-3xl">
+            {servicio.nombre}
+          </h1>
+          
+          {/* Precio y duración */}
+          <div className="flex flex-wrap items-center gap-4 text-white">
+            <div className="flex items-center gap-2">
+              <span className="i-carbon-currency text-2xl"></span>
+              <span className="text-3xl font-bold">${servicio.precio.toLocaleString()}</span>
+            </div>
+            {servicio.duracionEstimada && (
+              <>
+                <span className="text-white/40">•</span>
+                <div className="flex items-center gap-2">
+                  <span className="i-carbon-time text-xl"></span>
+                  <span className="text-lg">{servicio.duracionEstimada}</span>
                 </div>
-                <h1 className="text-2xl sm:text-3xl font-bold text-neutral-900 dark:text-white mb-4 font-serif">
-                  {servicio.nombre}
-                </h1>
-                <div className="flex items-center mb-6">
-                  <div className="text-2xl font-bold text-accent mr-2">
-                    ${servicio.precio.toLocaleString()}
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+      
+      {/* Contenido principal */}
+      <div className="container mx-auto px-4 py-12">
+        <div className="max-w-4xl mx-auto">
+          <div className="grid md:grid-cols-3 gap-8">
+            {/* Columna principal - Descripción */}
+            <div className="md:col-span-2 space-y-8">
+              {/* Descripción */}
+              <div className="bg-white dark:bg-neutral-800 rounded-xl shadow-md p-6 sm:p-8">
+                <h2 className="text-2xl font-bold mb-4 text-neutral-900 dark:text-white flex items-center gap-2">
+                  <span className="i-carbon-information text-primary"></span>
+                  Descripción del Servicio
+                </h2>
+                <p className="text-neutral-600 dark:text-neutral-300 leading-relaxed text-lg">
+                  {servicio.descripcion}
+                </p>
+              </div>
+              
+              {/* Características incluidas */}
+              <div className="bg-white dark:bg-neutral-800 rounded-xl shadow-md p-6 sm:p-8">
+                <h2 className="text-2xl font-bold mb-6 text-neutral-900 dark:text-white flex items-center gap-2">
+                  <span className="i-carbon-checkmark-outline text-primary"></span>
+                  ¿Qué incluye?
+                </h2>
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <div className="flex items-start gap-3">
+                    <span className="i-carbon-checkmark-filled text-green-500 text-xl mt-1 flex-shrink-0"></span>
+                    <span className="text-neutral-600 dark:text-neutral-300">Diagnóstico completo</span>
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <span className="i-carbon-checkmark-filled text-green-500 text-xl mt-1 flex-shrink-0"></span>
+                    <span className="text-neutral-600 dark:text-neutral-300">Garantía del servicio</span>
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <span className="i-carbon-checkmark-filled text-green-500 text-xl mt-1 flex-shrink-0"></span>
+                    <span className="text-neutral-600 dark:text-neutral-300">Asesoría técnica</span>
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <span className="i-carbon-checkmark-filled text-green-500 text-xl mt-1 flex-shrink-0"></span>
+                    <span className="text-neutral-600 dark:text-neutral-300">Soporte post-servicio</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            {/* Sidebar - CTA y detalles */}
+            <div className="md:col-span-1 space-y-6">
+              {/* Card de solicitud */}
+              <div className="bg-white dark:bg-neutral-800 rounded-xl shadow-md p-6 sticky top-24">
+                <div className="text-center mb-6">
+                  <p className="text-sm text-neutral-500 dark:text-neutral-400 mb-2">Precio del servicio</p>
+                  <p className="text-4xl font-bold text-primary mb-4">${servicio.precio.toLocaleString()}</p>
+                  <div className="h-px bg-neutral-200 dark:bg-neutral-700"></div>
+                </div>
+                
+                <div className="space-y-3 mb-6">
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-neutral-600 dark:text-neutral-400">Categoría</span>
+                    <span className="font-semibold text-neutral-900 dark:text-white capitalize">
+                      {servicio.categoria}
+                    </span>
                   </div>
                   {servicio.duracionEstimada && (
-                    <div className="text-sm text-neutral-500 dark:text-neutral-400">
-                      Duración estimada: {servicio.duracionEstimada}
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-neutral-600 dark:text-neutral-400">Duración</span>
+                      <span className="font-semibold text-neutral-900 dark:text-white">
+                        {servicio.duracionEstimada}
+                      </span>
                     </div>
                   )}
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-neutral-600 dark:text-neutral-400">Disponibilidad</span>
+                    <span className="inline-flex items-center gap-1 text-green-600 dark:text-green-400 font-semibold">
+                      <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                      Disponible
+                    </span>
+                  </div>
                 </div>
                 
-                <div className="mb-8">
-                  <h2 className="text-lg font-semibold mb-2 text-neutral-800 dark:text-neutral-200">
-                    Descripción
-                  </h2>
-                  <p className="text-neutral-600 dark:text-neutral-300 leading-relaxed">
-                    {servicio.descripcion}
-                  </p>
-                </div>
+                <Link 
+                  to="/#contacto" 
+                  className="btn-primary w-full text-center mb-3 flex items-center justify-center gap-2"
+                >
+                  <span className="i-carbon-send"></span>
+                  Solicitar Servicio
+                </Link>
                 
-                <div className="flex flex-col sm:flex-row gap-3">
-                  <Link 
-                    to="/#contacto" 
-                    className="btn-primary w-full sm:w-auto text-center"
-                  >
-                    Solicitar este servicio
-                  </Link>
-                  <Link 
-                    to="/servicios" 
-                    className="btn bg-neutral-200 text-neutral-800 dark:bg-neutral-700 dark:text-neutral-200 hover:bg-neutral-300 dark:hover:bg-neutral-600 w-full sm:w-auto text-center"
-                  >
-                    Ver todos los servicios
-                  </Link>
+                <Link 
+                  to="/servicios" 
+                  className="btn bg-neutral-100 text-neutral-700 dark:bg-neutral-700 dark:text-neutral-200 hover:bg-neutral-200 dark:hover:bg-neutral-600 w-full text-center flex items-center justify-center gap-2"
+                >
+                  <span className="i-carbon-arrow-left"></span>
+                  Ver más servicios
+                </Link>
+              </div>
+              
+              {/* Card de contacto */}
+              <div className="bg-primary-50 dark:bg-primary-900/20 rounded-xl p-6 border-2 border-primary-200 dark:border-primary-800">
+                <div className="flex items-start gap-3 mb-3">
+                  <span className="i-carbon-help text-primary text-2xl"></span>
+                  <div>
+                    <h3 className="font-bold text-neutral-900 dark:text-white mb-1">¿Tienes dudas?</h3>
+                    <p className="text-sm text-neutral-600 dark:text-neutral-300">
+                      Contáctanos y te ayudaremos con cualquier consulta sobre este servicio.
+                    </p>
+                  </div>
                 </div>
               </div>
             </div>

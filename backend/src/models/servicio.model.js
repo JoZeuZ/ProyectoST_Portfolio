@@ -21,10 +21,18 @@ const servicioSchema = new mongoose.Schema({
     type: String,
     trim: true
   },
-  imagen: {
+  imagenUrl: {
     type: String,
     default: 'default-service.jpg'
   },
+  imagenPublicId: {
+    type: String,
+    default: null
+  },
+  imagenes: [{
+    url: String,
+    publicId: String
+  }],
   activo: {
     type: Boolean,
     default: true

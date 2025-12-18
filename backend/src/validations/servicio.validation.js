@@ -27,7 +27,7 @@ export const createServicioSchema = Joi.object({
   
   duracionEstimada: Joi.string().trim().allow(''),
   
-  imagen: Joi.string().trim().default('default-service.jpg'),
+  imagenUrl: Joi.string().trim().default('default-service.jpg'),
   
   activo: Joi.boolean().default(true),
   
@@ -62,7 +62,7 @@ export const updateServicioSchema = Joi.object({
   
   duracionEstimada: Joi.string().trim().allow(''),
   
-  imagen: Joi.string().trim(),
+  imagenUrl: Joi.string().trim(),
   
   activo: Joi.boolean(),
   

@@ -49,7 +49,7 @@ const seedServicios = [
     categoria: 'formateo',
     duracionEstimada: '2-4 horas',
     activo: true,
-    imagen: 'formateo-windows.jpg'
+    imagenUrl: 'default-service.jpg'
   },
   {
     nombre: 'Mantenimiento Preventivo de PC',
@@ -58,7 +58,7 @@ const seedServicios = [
     categoria: 'mantenimiento',
     duracionEstimada: '1-2 horas',
     activo: true,
-    imagen: 'mantenimiento-pc.jpg'
+    imagenUrl: 'default-service.jpg'
   },
   {
     nombre: 'Reparación de Hardware',
@@ -67,7 +67,7 @@ const seedServicios = [
     categoria: 'reparacion',
     duracionEstimada: 'Variable según reparación',
     activo: true,
-    imagen: 'reparacion-hardware.jpg'
+    imagenUrl: 'default-service.jpg'
   },
   {
     nombre: 'Instalación de Programas y Configuración',
@@ -76,7 +76,7 @@ const seedServicios = [
     categoria: 'instalacion',
     duracionEstimada: '1-2 horas',
     activo: true,
-    imagen: 'instalacion-software.jpg'
+    imagenUrl: 'default-service.jpg'
   },
   {
     nombre: 'Limpieza Profunda de Computador',
@@ -85,7 +85,7 @@ const seedServicios = [
     categoria: 'limpieza',
     duracionEstimada: '1-2 horas',
     activo: true,
-    imagen: 'limpieza-pc.jpg'
+    imagenUrl: 'default-service.jpg'
   }
 ];
 

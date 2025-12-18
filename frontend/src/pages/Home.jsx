@@ -34,31 +34,6 @@ export default function Home() {
     fetchServices();
   }, []);
 
-  // Efecto para animación de aparición en scroll
-  useEffect(() => {
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('animate-fade-in');
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { 
-      root: null,
-      threshold: 0.1
-    });
-
-    document.querySelectorAll('.animate-on-scroll').forEach(element => {
-      observer.observe(element);
-    });
-
-    return () => {
-      document.querySelectorAll('.animate-on-scroll').forEach(element => {
-        observer.unobserve(element);
-      });
-    };
-  }, []);
-
   // Datos de respaldo en caso de error
   const fallbackServices = [
     { nombre: 'Reparación de PCs', precio: 20000, descripcion: 'Diagnóstico y solución de problemas de hardware y software para tu equipo.', _id: 'fallback1' },
@@ -141,7 +116,7 @@ export default function Home() {
       {/* Servicios - Mejorado con responsividad */}
       <section id="servicios" className="section bg-white dark:bg-neutral-900 py-8 sm:py-12 md:py-16">
         <div className="container mx-auto px-4">
-          <div className="text-center mb-8 sm:mb-12 animate-on-scroll opacity-0">
+          <div className="text-center mb-8 sm:mb-12">
             <h2 className="text-2xl sm:text-3xl font-bold mb-2 sm:mb-3 font-serif">Nuestros Servicios</h2>
             <div className="h-1 w-16 sm:w-20 bg-accent mx-auto rounded mb-4 sm:mb-6"></div>
             <p className="text-neutral-600 dark:text-neutral-300 max-w-2xl mx-auto text-sm sm:text-base px-2">
@@ -155,13 +130,14 @@ export default function Home() {
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-              {displayServices.map((service, index) => (
-                <div key={service._id} className="animate-on-scroll opacity-0" style={{ animationDelay: `${index * 0.1}s` }}>
+              {displayServices.map((service) => (
+                <div key={service._id}>
                   <ServiceCard 
                     id={service._id}
                     title={service.nombre} 
                     price={`$${service.precio.toLocaleString()}`} 
                     description={service.descripcion}
+                    imageUrl={service.imagenUrl}
                   />
                 </div>
               ))}
@@ -180,19 +156,19 @@ export default function Home() {
       <section className="section bg-primary-800 text-white py-8 sm:py-12">
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 text-center">
-            <div className="animate-on-scroll opacity-0 py-3">
+            <div className="py-3">
               <div className="text-3xl sm:text-4xl font-bold mb-1 sm:mb-2">500+</div>
               <div className="text-sm sm:text-base">Clientes satisfechos</div>
             </div>
-            <div className="animate-on-scroll opacity-0 py-3" style={{ animationDelay: '0.1s' }}>
+            <div className="py-3">
               <div className="text-3xl sm:text-4xl font-bold mb-1 sm:mb-2">1.200+</div>
               <div className="text-sm sm:text-base">Reparaciones exitosas</div>
             </div>
-            <div className="animate-on-scroll opacity-0 py-3" style={{ animationDelay: '0.2s' }}>
+            <div className="py-3">
               <div className="text-3xl sm:text-4xl font-bold mb-1 sm:mb-2">5</div>
               <div className="text-sm sm:text-base">Años de experiencia</div>
             </div>
-            <div className="animate-on-scroll opacity-0 py-3" style={{ animationDelay: '0.3s' }}>
+            <div className="py-3">
               <div className="text-3xl sm:text-4xl font-bold mb-1 sm:mb-2">98%</div>
               <div className="text-sm sm:text-base">Índice de satisfacción</div>
             </div>

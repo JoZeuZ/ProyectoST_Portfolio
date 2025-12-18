@@ -54,8 +54,14 @@ export default function ServiciosAdmin() {
     try {
       const response = await api.delete(`/servicios/${id}`);
       if (response.success) {
-        setServicios(servicios.filter(s => s._id !== id));
-        alert('Servicio eliminado correctamente');
+        // El backend hace soft delete (marca activo: false)
+        // Actualizar el servicio en el estado local
+        setServicios(servicios.map(s => 
+          s._id === id ? { ...s, activo: false } : s
+        ));
+        // Limpiar caché de servicios
+        api.utils.clearCache('/servicios');
+        alert('Servicio desactivado correctamente');
       }
     } catch (error) {
       console.error('Error eliminando servicio:', error);
@@ -74,6 +80,8 @@ export default function ServiciosAdmin() {
         setServicios(servicios.map(s => 
           s._id === servicio._id ? { ...s, activo: !s.activo } : s
         ));
+        // Limpiar caché de servicios
+        api.utils.clearCache('/servicios');
       }
     } catch (error) {
       console.error('Error actualizando servicio:', error);

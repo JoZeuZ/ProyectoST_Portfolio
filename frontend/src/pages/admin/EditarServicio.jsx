@@ -10,6 +10,11 @@ export default function EditarServicio() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState({});
+  const [selectedFile, setSelectedFile] = useState(null);
+  const [previewUrl, setPreviewUrl] = useState(null);
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const [deletingImage, setDeletingImage] = useState(false);
+  const [currentImageUrl, setCurrentImageUrl] = useState(null);
   
   const [formData, setFormData] = useState({
     nombre: '',
@@ -47,9 +52,12 @@ export default function EditarServicio() {
           precio: servicio.precio || '',
           duracionEstimada: servicio.duracionEstimada || '',
           categoria: servicio.categoria || 'otro',
-          imagen: servicio.imagen || 'default-service.jpg',
           activo: servicio.activo !== undefined ? servicio.activo : true
         });
+        // Guardar URL de imagen actual
+        if (servicio.imagenUrl && servicio.imagenUrl !== 'default-service.jpg') {
+          setCurrentImageUrl(servicio.imagenUrl);
+        }
       } else {
         alert('Servicio no encontrado');
         navigate('/gestion/servicios');
@@ -72,6 +80,85 @@ export default function EditarServicio() {
     // Limpiar error del campo al escribir
     if (errors[name]) {
       setErrors({ ...errors, [name]: '' });
+    }
+  };
+
+  const handleFileChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      // Validar tipo de archivo
+      if (!file.type.startsWith('image/')) {
+        alert('Por favor selecciona una imagen válida');
+        return;
+      }
+      // Validar tamaño (5MB)
+      if (file.size > 5 * 1024 * 1024) {
+        alert('La imagen no puede superar los 5MB');
+        return;
+      }
+      setSelectedFile(file);
+      // Crear preview
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setPreviewUrl(reader.result);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const clearNewImage = () => {
+    setSelectedFile(null);
+    setPreviewUrl(null);
+    const fileInput = document.getElementById('imageFile');
+    if (fileInput) fileInput.value = '';
+  };
+
+  const uploadImage = async () => {
+    if (!selectedFile) return;
+    
+    try {
+      setUploadingImage(true);
+      const formData = new FormData();
+      formData.append('imagen', selectedFile);
+      
+      // No establecer Content-Type manualmente, el navegador lo hace automáticamente con el boundary
+      const response = await api.post(`/servicios/${id}/image`, formData);
+      
+      if (response.success) {
+        setCurrentImageUrl(response.data.imagenUrl);
+        setSelectedFile(null);
+        setPreviewUrl(null);
+        const fileInput = document.getElementById('imageFile');
+        if (fileInput) fileInput.value = '';
+        alert('Imagen actualizada correctamente');
+      }
+    } catch (error) {
+      console.error('Error subiendo imagen:', error);
+      alert('Error al subir la imagen');
+    } finally {
+      setUploadingImage(false);
+    }
+  };
+
+  const deleteImage = async () => {
+    if (!confirm('¿Estás seguro de eliminar la imagen actual? Se restaurará la imagen por defecto.')) {
+      return;
+    }
+
+    try {
+      setDeletingImage(true);
+      const response = await api.delete(`/servicios/${id}/image`);
+      
+      if (response.success) {
+        setCurrentImageUrl(null);
+        setFormData({ ...formData, imagen: 'default-service.jpg' });
+        alert('Imagen eliminada correctamente');
+      }
+    } catch (error) {
+      console.error('Error eliminando imagen:', error);
+      alert('Error al eliminar la imagen');
+    } finally {
+      setDeletingImage(false);
     }
   };
 
@@ -282,24 +369,92 @@ export default function EditarServicio() {
               />
             </div>
 
-            {/* Imagen */}
-            <div>
-              <label htmlFor="imagen" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                Nombre de Imagen
+            {/* Gestión de Imagen */}
+            <div className="md:col-span-2">
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+                Imagen del Servicio
               </label>
-              <input
-                type="text"
-                id="imagen"
-                name="imagen"
-                value={formData.imagen}
-                onChange={handleChange}
-                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg
-                         bg-white dark:bg-gray-700 text-gray-900 dark:text-white
-                         focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                placeholder="service-image.jpg"
-              />
-              <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                Por ahora solo nombre de archivo. Subida de imágenes en próxima fase.
+              
+              {/* Imagen Actual */}
+              {currentImageUrl && !previewUrl && (
+                <div className="mb-4 space-y-3">
+                  <p className="text-sm text-gray-600 dark:text-gray-400">Imagen actual:</p>
+                  <div className="relative inline-block">
+                    <img 
+                      src={currentImageUrl} 
+                      alt="Imagen actual" 
+                      className="h-40 rounded-lg object-cover border-2 border-gray-300 dark:border-gray-600"
+                    />
+                    <button
+                      type="button"
+                      onClick={deleteImage}
+                      disabled={deletingImage}
+                      className="absolute -top-2 -right-2 bg-red-500 hover:bg-red-600 text-white 
+                               rounded-full px-3 py-1 text-xs font-semibold disabled:opacity-50"
+                    >
+                      {deletingImage ? 'Eliminando...' : 'Eliminar'}
+                    </button>
+                  </div>
+                </div>
+              )}
+              
+              {/* Nueva Imagen - Preview */}
+              {previewUrl && (
+                <div className="mb-4 space-y-3">
+                  <p className="text-sm text-gray-600 dark:text-gray-400">Nueva imagen:</p>
+                  <div className="relative inline-block">
+                    <img 
+                      src={previewUrl} 
+                      alt="Preview" 
+                      className="h-40 rounded-lg object-cover border-2 border-blue-500"
+                    />
+                    <button
+                      type="button"
+                      onClick={clearNewImage}
+                      className="absolute -top-2 -right-2 bg-red-500 hover:bg-red-600 text-white 
+                               rounded-full w-6 h-6 flex items-center justify-center text-sm font-bold"
+                    >
+                      ×
+                    </button>
+                  </div>
+                  <p className="text-sm text-gray-600 dark:text-gray-400">
+                    {selectedFile.name} ({(selectedFile.size / 1024 / 1024).toFixed(2)} MB)
+                  </p>
+                  <button
+                    type="button"
+                    onClick={uploadImage}
+                    disabled={uploadingImage}
+                    className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg
+                             disabled:opacity-50 disabled:cursor-not-allowed text-sm font-medium"
+                  >
+                    {uploadingImage ? 'Subiendo...' : 'Subir Nueva Imagen'}
+                  </button>
+                </div>
+              )}
+              
+              {/* Input para seleccionar archivo */}
+              {!previewUrl && (
+                <div className="flex items-center gap-4">
+                  <input
+                    type="file"
+                    id="imageFile"
+                    accept="image/*"
+                    onChange={handleFileChange}
+                    className="block w-full text-sm text-gray-500 dark:text-gray-400
+                             file:mr-4 file:py-2 file:px-4
+                             file:rounded-lg file:border-0
+                             file:text-sm file:font-semibold
+                             file:bg-blue-50 file:text-blue-700
+                             hover:file:bg-blue-100
+                             dark:file:bg-blue-900 dark:file:text-blue-300
+                             dark:hover:file:bg-blue-800
+                             cursor-pointer"
+                  />
+                </div>
+              )}
+              
+              <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+                Formatos: JPG, PNG, GIF, WebP. Tamaño máximo: 5MB. Se optimizará automáticamente.
               </p>
             </div>
           </div>

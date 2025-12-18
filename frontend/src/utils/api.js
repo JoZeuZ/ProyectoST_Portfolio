@@ -49,12 +49,17 @@ const isCacheValid = (cacheEntry) => {
 class ApiClient {
   /**
    * Obtener headers con autenticación si existe token
+   * @param {Boolean} isFormData - Si la petición es FormData (no debe incluir Content-Type)
    * @returns {Object} Headers para la petición
    */
-  _getHeaders() {
-    const headers = {
-      'Content-Type': 'application/json',
-    };
+  _getHeaders(isFormData = false) {
+    const headers = {};
+    
+    // Solo agregar Content-Type si NO es FormData
+    // El navegador lo establecerá automáticamente con el boundary correcto
+    if (!isFormData) {
+      headers['Content-Type'] = 'application/json';
+    }
     
     const token = localStorage.getItem('accessToken');
     if (token) {
@@ -113,24 +118,33 @@ class ApiClient {
   /**
    * Hacer una petición POST
    * @param {String} endpoint - Endpoint de la API
-   * @param {Object} data - Datos para enviar
+   * @param {Object|FormData} data - Datos para enviar
    * @returns {Promise} Promesa con la respuesta
    */
   async post(endpoint, data = {}) {
     const url = `${API_BASE_URL}${endpoint}`;
     
+    // Detectar si es FormData
+    const isFormData = data instanceof FormData;
+    
     try {
       const response = await fetch(url, {
         method: 'POST',
-        headers: this._getHeaders(),
-        body: JSON.stringify(data),
+        headers: this._getHeaders(isFormData),
+        // Si es FormData, enviar directamente; si no, hacer JSON.stringify
+        body: isFormData ? data : JSON.stringify(data),
       });
       
       if (!response.ok) {
         throw new Error(`Error en petición: ${response.status} ${response.statusText}`);
       }
       
-      return response.json();
+      const result = await response.json();
+      
+      // Limpiar caché relacionada con este endpoint
+      this.clearCache(endpoint.split('/')[1] ? `/${endpoint.split('/')[1]}` : endpoint);
+      
+      return result;
     } catch (error) {
       console.error(`Error en POST ${endpoint}:`, error);
       throw error;
@@ -157,7 +171,12 @@ class ApiClient {
         throw new Error(`Error en petición: ${response.status} ${response.statusText}`);
       }
       
-      return response.json();
+      const result = await response.json();
+      
+      // Limpiar caché relacionada con este endpoint
+      this.clearCache(endpoint.split('/')[1] ? `/${endpoint.split('/')[1]}` : endpoint);
+      
+      return result;
     } catch (error) {
       console.error(`Error en PUT ${endpoint}:`, error);
       throw error;
@@ -182,7 +201,12 @@ class ApiClient {
         throw new Error(`Error en petición: ${response.status} ${response.statusText}`);
       }
       
-      return response.json();
+      const result = await response.json();
+      
+      // Limpiar caché relacionada con este endpoint
+      this.clearCache(endpoint.split('/')[1] ? `/${endpoint.split('/')[1]}` : endpoint);
+      
+      return result;
     } catch (error) {
       console.error(`Error en DELETE ${endpoint}:`, error);
       throw error;
@@ -208,34 +232,40 @@ class ApiClient {
   }
 }
 
+// Crear instancia del cliente
+const client = new ApiClient();
+
 // Cliente API para servicios
 const api = {
-  // Cliente base
-  _client: new ApiClient(),
+  // Métodos HTTP directos (para compatibilidad con componentes admin)
+  get: (endpoint, params, useCache) => client.get(endpoint, params, useCache),
+  post: (endpoint, data) => client.post(endpoint, data),
+  put: (endpoint, data) => client.put(endpoint, data),
+  delete: (endpoint) => client.delete(endpoint),
   
-  // Servicios
+  // Servicios (endpoints estructurados)
   servicios: {
-    getAll: (params) => api._client.get('/servicios', params),
-    getById: (id) => api._client.get(`/servicios/${id}`),
-    create: (data) => api._client.post('/servicios', data),
-    update: (id, data) => api._client.put(`/servicios/${id}`, data),
-    delete: (id) => api._client.delete(`/servicios/${id}`),
+    getAll: (params) => client.get('/servicios', params),
+    getById: (id) => client.get(`/servicios/${id}`),
+    create: (data) => client.post('/servicios', data),
+    update: (id, data) => client.put(`/servicios/${id}`, data),
+    delete: (id) => client.delete(`/servicios/${id}`),
   },
   
-  // Solicitudes
+  // Solicitudes (endpoints estructurados)
   solicitudes: {
-    getAll: (params) => api._client.get('/solicitudes', params),
-    getById: (id) => api._client.get(`/solicitudes/${id}`),
-    getByCliente: (email) => api._client.get(`/solicitudes/cliente/${email}`),
-    create: (data) => api._client.post('/solicitudes', data),
-    update: (id, data) => api._client.put(`/solicitudes/${id}`, data),
-    updateEstado: (id, estado) => api._client.put(`/solicitudes/${id}/estado`, { estado }),
-    delete: (id) => api._client.delete(`/solicitudes/${id}`),
+    getAll: (params) => client.get('/solicitudes', params),
+    getById: (id) => client.get(`/solicitudes/${id}`),
+    getByCliente: (email) => client.get(`/solicitudes/cliente/${email}`),
+    create: (data) => client.post('/solicitudes', data),
+    update: (id, data) => client.put(`/solicitudes/${id}`, data),
+    updateEstado: (id, estado) => client.put(`/solicitudes/${id}/estado`, { estado }),
+    delete: (id) => client.delete(`/solicitudes/${id}`),
   },
   
   // Funciones de utilidad
   utils: {
-    clearCache: (endpoint) => api._client.clearCache(endpoint),
+    clearCache: (endpoint) => client.clearCache(endpoint),
   }
 };
 

@@ -1,18 +1,23 @@
 import solicitudService from '../services/solicitud.service.js';
+import logger from '../config/logger.js';
 
 export const solicitudController = {
-  // Obtener todas las solicitudes
+  // Obtener todas las solicitudes con paginación opcional
   getAll: async (req, res) => {
     try {
-      // Filtros desde query params
-      const filtros = req.query;
-      const solicitudes = await solicitudService.getAll(filtros);
+      // Extraer page y limit de query params
+      const { page, limit, ...filtros } = req.query;
+      const options = { page, limit };
+      
+      const result = await solicitudService.getAll(filtros, options);
       
       return res.status(200).json({
         success: true,
-        data: solicitudes
+        data: result.solicitudes || result,
+        ...(result.pagination && { pagination: result.pagination })
       });
     } catch (error) {
+      logger.error(`Error obteniendo solicitudes: ${error.message}`);
       return res.status(500).json({
         success: false,
         message: error.message

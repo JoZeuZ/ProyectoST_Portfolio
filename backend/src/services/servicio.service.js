@@ -1,15 +1,43 @@
 import Servicio from '../models/servicio.model.js';
+import { uploadImage, deleteImage } from '../config/cloudinary.js';
+import fs from 'fs/promises';
 
 export const servicioService = {
-  // Obtener todos los servicios
-  getAll: async (filtro = {}) => {
+  // Obtener todos los servicios con paginación
+  getAll: async (filtro = {}, options = {}) => {
     try {
       // Si filtro incluye activo, convertir de string a boolean
       if (filtro.activo !== undefined) {
         filtro.activo = filtro.activo === 'true';
       }
       
-      return await Servicio.find(filtro);
+      // Opciones de paginación
+      const page = parseInt(options.page) || 1;
+      const limit = parseInt(options.limit) || 10;
+      const skip = (page - 1) * limit;
+      
+      // Si no hay paginación, retornar todos
+      if (!options.page) {
+        return await Servicio.find(filtro);
+      }
+      
+      // Con paginación
+      const servicios = await Servicio.find(filtro)
+        .limit(limit)
+        .skip(skip)
+        .sort({ createdAt: -1 });
+      
+      const total = await Servicio.countDocuments(filtro);
+      
+      return {
+        servicios,
+        pagination: {
+          total,
+          page,
+          pages: Math.ceil(total / limit),
+          limit
+        }
+      };
     } catch (error) {
       throw new Error(`Error al obtener servicios: ${error.message}`);
     }
@@ -73,6 +101,82 @@ export const servicioService = {
       return servicioEliminado;
     } catch (error) {
       throw new Error(`Error al eliminar servicio: ${error.message}`);
+    }
+  },
+
+  // Subir imagen para un servicio
+  uploadImage: async (id, filePath) => {
+    try {
+      // Subir a Cloudinary
+      const { url, publicId } = await uploadImage(filePath, 'servicios');
+      
+      // Obtener servicio actual
+      const servicio = await Servicio.findById(id);
+      if (!servicio) {
+        // Eliminar imagen subida si el servicio no existe
+        await deleteImage(publicId);
+        throw new Error('Servicio no encontrado');
+      }
+      
+      // Si ya tenía una imagen, eliminar la anterior
+      if (servicio.imagenPublicId) {
+        await deleteImage(servicio.imagenPublicId);
+      }
+      
+      // Actualizar servicio con nueva imagen
+      await Servicio.updateOne(
+        { _id: id },
+        { 
+          $set: {
+            imagenUrl: url,
+            imagenPublicId: publicId
+          }
+        }
+      );
+      
+      // Obtener el servicio actualizado
+      const servicioActualizado = await Servicio.findById(id);
+      
+      if (!servicioActualizado) {
+        throw new Error('No se pudo actualizar el servicio');
+      }
+      
+      // Eliminar archivo temporal
+      await fs.unlink(filePath);
+      
+      return servicioActualizado;
+    } catch (error) {
+      // Limpiar archivo temporal en caso de error
+      try {
+        await fs.unlink(filePath);
+      } catch (unlinkError) {
+        // Ignorar error al eliminar archivo
+      }
+      throw new Error(`Error al subir imagen: ${error.message}`);
+    }
+  },
+
+  // Eliminar imagen de un servicio
+  deleteImage: async (id) => {
+    try {
+      const servicio = await Servicio.findById(id);
+      if (!servicio) {
+        throw new Error('Servicio no encontrado');
+      }
+      
+      // Eliminar de Cloudinary si existe
+      if (servicio.imagenPublicId) {
+        await deleteImage(servicio.imagenPublicId);
+      }
+      
+      // Resetear a imagen por defecto
+      servicio.imagenUrl = 'default-service.jpg';
+      servicio.imagenPublicId = null;
+      await servicio.save();
+      
+      return servicio;
+    } catch (error) {
+      throw new Error(`Error al eliminar imagen: ${error.message}`);
     }
   }
 };
