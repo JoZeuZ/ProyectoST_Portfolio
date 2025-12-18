@@ -16,6 +16,13 @@ export default function ServicioDetalle() {
         setCargando(true);
         setError(null);
         
+        // Validar que el ID existe y no es undefined
+        if (!id || id === 'undefined') {
+          setError('ID de servicio no válido');
+          setCargando(false);
+          return;
+        }
+        
         const response = await api.servicios.getById(id);
         
         if (response.success) {
@@ -40,8 +47,11 @@ export default function ServicioDetalle() {
       }
     };
 
-    if (id) {
+    if (id && id !== 'undefined') {
       obtenerServicio();
+    } else {
+      setError('ID de servicio no válido');
+      setCargando(false);
     }
 
     // Retornar al inicio de la página cuando se carga el componente

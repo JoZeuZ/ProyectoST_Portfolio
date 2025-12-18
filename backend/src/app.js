@@ -3,14 +3,29 @@ import cors from "cors";
 import helmet from "helmet";
 import dotenv from "dotenv";
 import connectDB from "./config/db.js";
+import { isDatabaseEmpty, seedDatabase } from "./config/seed.js";
 import servicioRoutes from "./routes/servicio.routes.js";
 import solicitudRoutes from "./routes/solicitud.routes.js";
+import authRoutes from "./routes/auth.routes.js";
 
 // Cargar variables de entorno
 dotenv.config();
 
-// Conectar a la base de datos
-connectDB();
+// Conectar a la base de datos y hacer seed si está vacía
+const initializeDatabase = async () => {
+  await connectDB();
+  
+  // Auto-seed solo en desarrollo y si BD está vacía
+  if (process.env.NODE_ENV !== 'production') {
+    const isEmpty = await isDatabaseEmpty();
+    if (isEmpty) {
+      console.log('\n🌱 Base de datos vacía detectada. Creando datos de prueba...\n');
+      await seedDatabase();
+    }
+  }
+};
+
+initializeDatabase();
 
 const app = express();
 const PORT = process.env.PORT || 4000;
@@ -31,6 +46,7 @@ app.get("/api/test", (req, res) => {
 });
 
 // Registrar las rutas
+app.use("/api/auth", authRoutes);
 app.use("/api/servicios", servicioRoutes);
 app.use("/api/solicitudes", solicitudRoutes);
 

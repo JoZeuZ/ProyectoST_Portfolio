@@ -48,6 +48,23 @@ const isCacheValid = (cacheEntry) => {
  */
 class ApiClient {
   /**
+   * Obtener headers con autenticación si existe token
+   * @returns {Object} Headers para la petición
+   */
+  _getHeaders() {
+    const headers = {
+      'Content-Type': 'application/json',
+    };
+    
+    const token = localStorage.getItem('accessToken');
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+    
+    return headers;
+  }
+
+  /**
    * Hacer una petición GET con soporte para caché
    * @param {String} endpoint - Endpoint de la API
    * @param {Object} params - Parámetros para la consulta
@@ -69,9 +86,7 @@ class ApiClient {
     try {
       const response = await fetch(url + buildQueryString(params), {
         method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: this._getHeaders(),
       });
       
       if (!response.ok) {
@@ -107,9 +122,7 @@ class ApiClient {
     try {
       const response = await fetch(url, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: this._getHeaders(),
         body: JSON.stringify(data),
       });
       
@@ -136,9 +149,7 @@ class ApiClient {
     try {
       const response = await fetch(url, {
         method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: this._getHeaders(),
         body: JSON.stringify(data),
       });
       
@@ -164,9 +175,7 @@ class ApiClient {
     try {
       const response = await fetch(url, {
         method: 'DELETE',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: this._getHeaders(),
       });
       
       if (!response.ok) {

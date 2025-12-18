@@ -82,12 +82,12 @@ export default function ContactForm() {
   };
 
   return (
-    <section id="contacto" className="py-10 sm:py-16 bg-neutral-50 dark:bg-neutral-900">
+    <section id="contacto" className="py-10 sm:py-16 bg-gradient-to-b from-white to-neutral-50 dark:from-neutral-900 dark:to-neutral-800">
       <div className="max-w-4xl mx-auto px-4">
         <div className="text-center mb-8 sm:mb-12 animate-on-scroll opacity-0">
-          <h2 className="text-2xl sm:text-3xl font-bold mb-2 sm:mb-3 font-serif">Solicita un Servicio Técnico</h2>
+          <h2 className="text-2xl sm:text-3xl font-bold mb-2 sm:mb-3 font-serif text-neutral-900 dark:text-white">Solicita un Servicio Técnico</h2>
           <div className="h-1 w-16 sm:w-20 bg-accent mx-auto rounded mb-4 sm:mb-6"></div>
-          <p className="text-sm sm:text-base text-neutral-600 dark:text-neutral-300 max-w-2xl mx-auto px-2">
+          <p className="text-sm sm:text-base text-neutral-700 dark:text-neutral-300 max-w-2xl mx-auto px-2">
             Completa el formulario y nos pondremos en contacto contigo lo antes posible para resolver tus problemas técnicos.
           </p>
         </div>
@@ -115,9 +115,9 @@ export default function ContactForm() {
           </div>
         )}
         
-        <form onSubmit={handleSubmit} className="card space-y-4 sm:space-y-6 animate-on-scroll opacity-0 p-4 sm:p-6">
+        <form onSubmit={handleSubmit} className="bg-white dark:bg-neutral-800 rounded-xl shadow-lg border border-neutral-200 dark:border-neutral-700 space-y-4 sm:space-y-6 animate-on-scroll opacity-0 p-6 sm:p-8">
           <div>
-            <label htmlFor="nombreCliente" className="block mb-1.5 sm:mb-2 text-sm font-medium text-neutral-700 dark:text-neutral-300">
+            <label htmlFor="nombreCliente" className="block mb-2 text-sm font-semibold text-neutral-800 dark:text-neutral-200">
               Nombre completo
             </label>
             <input
@@ -127,14 +127,14 @@ export default function ContactForm() {
               value={formData.nombreCliente}
               onChange={handleChange}
               required
-              className="input-field text-sm sm:text-base p-2 sm:p-2.5"
+              className="w-full px-4 py-3 rounded-lg border-2 border-neutral-300 dark:border-neutral-600 bg-white dark:bg-neutral-700 text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-500 dark:placeholder:text-neutral-400 focus:border-primary dark:focus:border-primary-400 focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all text-base"
               placeholder="Escribe tu nombre completo"
             />
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
             <div>
-              <label htmlFor="telefono" className="block mb-1.5 sm:mb-2 text-sm font-medium text-neutral-700 dark:text-neutral-300">
+              <label htmlFor="telefono" className="block mb-2 text-sm font-semibold text-neutral-800 dark:text-neutral-200">
                 Teléfono de contacto
               </label>
               <input
@@ -144,13 +144,13 @@ export default function ContactForm() {
                 value={formData.telefono}
                 onChange={handleChange}
                 required
-                className="input-field text-sm sm:text-base p-2 sm:p-2.5"
+                className="w-full px-4 py-3 rounded-lg border-2 border-neutral-300 dark:border-neutral-600 bg-white dark:bg-neutral-700 text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-500 dark:placeholder:text-neutral-400 focus:border-primary dark:focus:border-primary-400 focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all text-base"
                 placeholder="+56 9 1234 5678"
               />
             </div>
             
             <div>
-              <label htmlFor="email" className="block mb-1.5 sm:mb-2 text-sm font-medium text-neutral-700 dark:text-neutral-300">
+              <label htmlFor="email" className="block mb-2 text-sm font-semibold text-neutral-800 dark:text-neutral-200">
                 Email
               </label>
               <input
@@ -160,7 +160,7 @@ export default function ContactForm() {
                 value={formData.email}
                 onChange={handleChange}
                 required
-                className="input-field text-sm sm:text-base p-2 sm:p-2.5"
+                className="w-full px-4 py-3 rounded-lg border-2 border-neutral-300 dark:border-neutral-600 bg-white dark:bg-neutral-700 text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-500 dark:placeholder:text-neutral-400 focus:border-primary dark:focus:border-primary-400 focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all text-base"
                 placeholder="tucorreo@ejemplo.com"
               />
             </div>
@@ -168,7 +168,7 @@ export default function ContactForm() {
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
             <div>
-              <label htmlFor="tipoEquipo" className="block mb-1.5 sm:mb-2 text-sm font-medium text-neutral-700 dark:text-neutral-300">
+              <label htmlFor="tipoEquipo" className="block mb-2 text-sm font-semibold text-neutral-800 dark:text-neutral-200">
                 Tipo de equipo
               </label>
               <div className="relative">
@@ -178,7 +178,7 @@ export default function ContactForm() {
                   value={formData.tipoEquipo}
                   onChange={handleChange}
                   required
-                  className="input-field appearance-none pr-10 text-sm sm:text-base p-2 sm:p-2.5"
+                  className="w-full appearance-none px-4 py-3 pr-10 rounded-lg border-2 border-neutral-300 dark:border-neutral-600 bg-white dark:bg-neutral-700 text-neutral-900 dark:text-neutral-100 focus:border-primary dark:focus:border-primary-400 focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all text-base cursor-pointer"
                 >
                   <option value="desktop">Computadora de escritorio</option>
                   <option value="laptop">Laptop / Portátil</option>
@@ -187,8 +187,8 @@ export default function ContactForm() {
                   <option value="impresora">Impresora</option>
                   <option value="otro">Otro</option>
                 </select>
-                <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-neutral-500">
-                  <svg className="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 20 20" fill="currentColor">
+                <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-neutral-600 dark:text-neutral-400">
+                  <svg className="w-5 h-5" viewBox="0 0 20 20" fill="currentColor">
                     <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
                   </svg>
                 </div>
@@ -196,7 +196,7 @@ export default function ContactForm() {
             </div>
             
             <div>
-              <label htmlFor="servicio" className="block mb-1.5 sm:mb-2 text-sm font-medium text-neutral-700 dark:text-neutral-300">
+              <label htmlFor="servicio" className="block mb-2 text-sm font-semibold text-neutral-800 dark:text-neutral-200">
                 Servicio requerido
               </label>
               <div className="relative">
@@ -206,7 +206,7 @@ export default function ContactForm() {
                   value={formData.servicio}
                   onChange={handleChange}
                   required
-                  className="input-field appearance-none pr-10 text-sm sm:text-base p-2 sm:p-2.5"
+                  className="w-full appearance-none px-4 py-3 pr-10 rounded-lg border-2 border-neutral-300 dark:border-neutral-600 bg-white dark:bg-neutral-700 text-neutral-900 dark:text-neutral-100 focus:border-primary dark:focus:border-primary-400 focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all text-base cursor-pointer"
                 >
                   <option value="">Selecciona un servicio</option>
                   {servicios.map(servicio => (
@@ -215,8 +215,8 @@ export default function ContactForm() {
                     </option>
                   ))}
                 </select>
-                <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-neutral-500">
-                  <svg className="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 20 20" fill="currentColor">
+                <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-neutral-600 dark:text-neutral-400">
+                  <svg className="w-5 h-5" viewBox="0 0 20 20" fill="currentColor">
                     <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
                   </svg>
                 </div>
@@ -225,7 +225,7 @@ export default function ContactForm() {
           </div>
           
           <div>
-            <label htmlFor="detalleProblema" className="block mb-1.5 sm:mb-2 text-sm font-medium text-neutral-700 dark:text-neutral-300">
+            <label htmlFor="detalleProblema" className="block mb-2 text-sm font-semibold text-neutral-800 dark:text-neutral-200">
               Describe el problema
             </label>
             <textarea
@@ -234,9 +234,9 @@ export default function ContactForm() {
               value={formData.detalleProblema}
               onChange={handleChange}
               required
-              rows="3"
-              className="input-field text-sm sm:text-base p-2 sm:p-2.5"
-              placeholder="Describa el problema que presenta su equipo lo más detallado posible..."
+              rows="4"
+              className="w-full px-4 py-3 rounded-lg border-2 border-neutral-300 dark:border-neutral-600 bg-white dark:bg-neutral-700 text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-500 dark:placeholder:text-neutral-400 focus:border-primary dark:focus:border-primary-400 focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all text-base resize-none"
+              placeholder="Describe el problema que presenta tu equipo lo más detallado posible..."
             ></textarea>
           </div>
           

@@ -1,6 +1,7 @@
 import React, { lazy, Suspense } from 'react'
 import ReactDOM from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
+import { AuthProvider } from './contexts/AuthContext'
 import '@unocss/reset/tailwind.css'
 import 'virtual:uno.css'
 import './main.css'
@@ -36,9 +37,11 @@ if (import.meta.env.DEV) {
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <BrowserRouter>
-      <Suspense fallback={<LoadingFallback />}>
-        <App />
-      </Suspense>
+      <AuthProvider>
+        <Suspense fallback={<LoadingFallback />}>
+          <App />
+        </Suspense>
+      </AuthProvider>
     </BrowserRouter>
   </React.StrictMode>
 )
